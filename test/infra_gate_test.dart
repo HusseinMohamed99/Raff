@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,8 +85,21 @@ void main() {
       await service.dispose();
     });
 
-    test('app version constant matches the 2.8.1 release', () {
-      expect(AppConfig.appVersion, '2.8.1');
+    test('app version constant matches the 2.8.2 release', () {
+      expect(AppConfig.appVersion, '2.8.2');
+    });
+
+    test('debug signing never requires external release properties', () {
+      final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+      expect(gradle, contains('signingConfigs.getByName("debug")'));
+      expect(gradle, contains('signingConfigs.findByName("release")'));
+      // The clear failure is guarded to release assemble/bundle tasks only.
+      expect(gradle, contains('gradle.taskGraph.whenReady'));
+      expect(gradle, contains('task.name.contains("Release")'));
+      expect(
+        gradle,
+        isNot(contains('else {\n                error("Release signing')),
+      );
     });
   });
 
