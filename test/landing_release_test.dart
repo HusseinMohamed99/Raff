@@ -59,6 +59,8 @@ void main() {
         '$tag/raff-$tag.apk',
         '$tag/raff-$tag.apk',
       ]);
+      final labels = RegExp(r'— (v[\d.]+) \(APK\)</a>').allMatches(page);
+      expect(labels.map((label) => label.group(1)), [tag, tag]);
     }
   });
 }
