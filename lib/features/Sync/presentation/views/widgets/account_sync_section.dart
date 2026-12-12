@@ -219,7 +219,9 @@ class _AccountSyncSectionState extends State<AccountSyncSection> {
                 label: Text(strings.syncNow),
               ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
                 children: <Widget>[
                   OutlinedButton.icon(
                     onPressed: _busy ? null : _service.signOut,
@@ -230,7 +232,6 @@ class _AccountSyncSectionState extends State<AccountSyncSection> {
                     icon: const Icon(Icons.logout_rounded),
                     label: Text(strings.signOut),
                   ),
-                  const SizedBox(width: 12),
                   OutlinedButton.icon(
                     onPressed: _busy ? null : _confirmDeleteAccount,
                     style: OutlinedButton.styleFrom(

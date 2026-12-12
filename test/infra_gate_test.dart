@@ -85,8 +85,8 @@ void main() {
       await service.dispose();
     });
 
-    test('app version constant matches the 2.8.2 release', () {
-      expect(AppConfig.appVersion, '2.8.2');
+    test('app version constant matches the 2.8.3 release', () {
+      expect(AppConfig.appVersion, '2.8.3');
     });
 
     test('debug signing never requires external release properties', () {

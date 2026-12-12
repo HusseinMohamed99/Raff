@@ -15,13 +15,49 @@ class BookShelfRow extends StatelessWidget {
 
   final List<BookModel> books;
 
+  double _rowHeight(BuildContext context, AppStrings strings) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    var textHeight = 0.0;
+    for (final book in books) {
+      final title = book.displayTitle.isEmpty
+          ? strings.untitled
+          : book.displayTitle;
+      final titlePainter = TextPainter(
+        text: TextSpan(
+          text: title,
+          style: AppTextStyles.textStyle14(fontWeight: FontWeight.w700),
+        ),
+        maxLines: 2,
+        textDirection: direction,
+        textScaler: scaler,
+      )..layout(maxWidth: 112);
+      var height = titlePainter.height;
+      if (book.displayAuthor.isNotEmpty) {
+        final authorPainter = TextPainter(
+          text: TextSpan(
+            text: book.displayAuthor,
+            style: AppTextStyles.textStyle14(color: AppColors.muted),
+          ),
+          maxLines: 1,
+          textDirection: direction,
+          textScaler: scaler,
+        )..layout(maxWidth: 112);
+        height += authorPainter.height;
+      }
+      if (height > textHeight) textHeight = height;
+    }
+    // Cover + gap + measured title/author + safety for font metrics.
+    return 164 + 8 + textHeight + 4;
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     return Column(
       children: <Widget>[
         SizedBox(
-          height: 234,
+          height: _rowHeight(context, strings),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),

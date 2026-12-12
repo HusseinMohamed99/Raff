@@ -162,13 +162,15 @@ class RaffChipRail<T> extends StatelessWidget {
                 Icon(captionIcon, size: 16, color: AppColors.amber),
                 const SizedBox(width: 6),
               ],
-              Text(
-                caption!,
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.2,
+              Expanded(
+                child: Text(
+                  caption!,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.2,
+                  ),
                 ),
               ),
             ],
@@ -176,7 +178,9 @@ class RaffChipRail<T> extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         SizedBox(
-          height: 42,
+          height:
+              42 *
+              (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 1.6),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(vertical: 1),
