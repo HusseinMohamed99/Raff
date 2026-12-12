@@ -56,12 +56,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debug builds always use the standard debug key and must never
+            // require the external release signing properties.
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                error("Release signing requires external RAFF_SIGNING_PROPERTIES")
-            }
+            // Only wired when the external properties exist; the guard below
+            // fails release assemble/bundle tasks clearly when they do not.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }
@@ -78,4 +81,22 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
+// Fail only when a release assemble/bundle/package task is actually in the
+// task graph without external signing properties. Debug and other tasks
+// (analyze, test, lint) must run without them.
+gradle.taskGraph.whenReady {
+    val releaseBuildRequested = allTasks.any { task ->
+        (task.name.startsWith("assemble") ||
+            task.name.startsWith("bundle") ||
+            task.name.startsWith("package")) &&
+            task.name.contains("Release")
+    }
+    if (releaseBuildRequested && !keystorePropertiesFile.exists()) {
+        throw GradleException(
+            "Release signing requires external RAFF_SIGNING_PROPERTIES " +
+                "(or ~/keys/raff/key.properties). Debug builds do not need it.",
+        )
+    }
 }

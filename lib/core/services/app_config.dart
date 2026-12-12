@@ -16,10 +16,10 @@
 ///   --dart-define=FIREBASE_PROJECT_ID=raff-cc603
 /// ```
 abstract final class AppConfig {
-  /// Keep in sync with `version:` in pubspec.yaml (currently 2.8.1+19).
+  /// Keep in sync with `version:` in pubspec.yaml (currently 2.8.2+20).
   /// `package_info_plus` is not an approved direct dependency, so the
   /// force-update gate compares against this constant instead.
-  static const String appVersion = '2.8.1';
+  static const String appVersion = '2.8.2';
   static const String appBuildNumber = '17';
 
   static const String googleBooksApiKey = String.fromEnvironment(
