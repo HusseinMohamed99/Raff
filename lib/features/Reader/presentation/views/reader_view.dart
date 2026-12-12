@@ -464,14 +464,17 @@ class _ReaderViewState extends State<ReaderView> {
                         color: ReaderNightTheme.textColor,
                       ),
                     ),
-                    Text(
-                      strings.readerTitle,
-                      style: AppTextStyles.textStyle20(
-                        fontWeight: FontWeight.w800,
-                        color: ReaderNightTheme.textColor,
+                    Expanded(
+                      child: Text(
+                        strings.readerTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.textStyle20(
+                          fontWeight: FontWeight.w800,
+                          color: ReaderNightTheme.textColor,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     IconButton(
                       tooltip: strings.readerSettings,
                       onPressed: _showReaderSettings,

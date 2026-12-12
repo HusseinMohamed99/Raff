@@ -21,11 +21,14 @@ class CustomAppBar extends StatelessWidget {
       children: <Widget>[
         SvgPicture.asset(Assets.imagesLogo, height: 38),
         const SizedBox(width: 10),
-        Text(
-          strings.appTitle,
-          style: AppTextStyles.textStyle20(fontWeight: FontWeight.w800),
+        Expanded(
+          child: Text(
+            strings.appTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.textStyle20(fontWeight: FontWeight.w800),
+          ),
         ),
-        const Spacer(),
         IconButton(
           tooltip: strings.settings,
           onPressed: () => GoRouter.of(context).push(AppRouter.settingsView),

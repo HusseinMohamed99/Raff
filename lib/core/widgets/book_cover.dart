@@ -82,24 +82,27 @@ class _CoverFallback extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const Icon(
-                    Icons.menu_book_rounded,
-                    color: AppColors.amber,
-                    size: 28,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    initial,
-                    style: const TextStyle(
-                      color: AppColors.cream,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const Icon(
+                      Icons.menu_book_rounded,
+                      color: AppColors.amber,
+                      size: 28,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    Text(
+                      initial,
+                      style: const TextStyle(
+                        color: AppColors.cream,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

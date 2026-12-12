@@ -505,7 +505,8 @@ class _HeroCard extends StatelessWidget {
               ],
             ),
           ),
-          _ValuePill(version),
+          const SizedBox(width: 8),
+          Flexible(child: _ValuePill(version)),
         ],
       ),
     );
@@ -553,9 +554,11 @@ class _GroupCard extends StatelessWidget {
             children: <Widget>[
               RaffIconBadge(icon: icon, size: 36, iconSize: 19, filled: true),
               const SizedBox(width: 10),
-              Text(
-                title,
-                style: AppTextStyles.textStyle18(fontWeight: FontWeight.w800),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTextStyles.textStyle18(fontWeight: FontWeight.w800),
+                ),
               ),
             ],
           ),
@@ -593,6 +596,8 @@ class _ValuePill extends StatelessWidget {
       ),
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(
           color: AppColors.amber,
           fontSize: 13,

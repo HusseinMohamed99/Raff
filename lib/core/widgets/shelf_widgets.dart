@@ -158,7 +158,8 @@ class ShelfShimmer extends StatelessWidget {
       highlightColor: AppColors.navyLight,
       child: horizontal
           ? SizedBox(
-              height: 234,
+              height:
+                  172 + 76 * (MediaQuery.textScalerOf(context).scale(14) / 14),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const NeverScrollableScrollPhysics(),
