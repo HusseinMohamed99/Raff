@@ -44,4 +44,21 @@ void main() {
       }
     },
   );
+
+  test('Both download buttons in each language match the release tag', () {
+    final pages = File('docs/index.html')
+        .readAsStringSync()
+        .split('id="content-en"');
+    for (final page in pages) {
+      final tag = RegExp(r'releases/tag/(v\d+\.\d+\.\d+)"')
+          .allMatches(page)
+          .single
+          .group(1)!;
+      final links = RegExp(r'releases/download/([^"]+)"').allMatches(page);
+      expect(links.map((link) => link.group(1)), [
+        '$tag/raff-$tag.apk',
+        '$tag/raff-$tag.apk',
+      ]);
+    }
+  });
 }
