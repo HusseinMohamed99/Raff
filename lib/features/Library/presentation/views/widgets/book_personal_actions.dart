@@ -18,37 +18,88 @@ Future<String?> showTextInputDialog(
   String? confirmLabel,
   bool multiline = false,
   TextInputType? keyboardType,
-}) async {
-  final strings = AppStrings.of(context);
-  final controller = TextEditingController(text: initial);
-  final result = await showDialog<String>(
+}) {
+  // The dialog owns its controller (disposed in State.dispose, after the
+  // exit animation); disposing right after `await showDialog` crashes
+  // while the closing dialog still rebuilds its text field.
+  return showDialog<String>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
+    builder: (dialogContext) => _TextInputDialog(
+      title: title,
+      hint: hint,
+      initial: initial,
+      confirmLabel: confirmLabel,
+      multiline: multiline,
+      keyboardType: keyboardType,
+    ),
+  );
+}
+
+class _TextInputDialog extends StatefulWidget {
+  const _TextInputDialog({
+    required this.title,
+    required this.hint,
+    required this.initial,
+    required this.confirmLabel,
+    required this.multiline,
+    required this.keyboardType,
+  });
+
+  final String title;
+  final String hint;
+  final String initial;
+  final String? confirmLabel;
+  final bool multiline;
+  final TextInputType? keyboardType;
+
+  @override
+  State<_TextInputDialog> createState() => _TextInputDialogState();
+}
+
+class _TextInputDialogState extends State<_TextInputDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initial);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return AlertDialog(
       backgroundColor: AppColors.navyCard,
-      title: Text(title, style: AppTextStyles.textStyle18()),
+      title: Text(widget.title, style: AppTextStyles.textStyle18()),
       content: TextField(
-        controller: controller,
+        controller: _controller,
         autofocus: true,
-        maxLines: multiline ? 6 : 1,
-        keyboardType: keyboardType,
+        maxLines: widget.multiline ? 6 : 1,
+        keyboardType: widget.keyboardType,
         style: AppTextStyles.textStyle16(),
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: widget.hint,
           hintStyle: AppTextStyles.textStyle14(color: AppColors.muted),
         ),
       ),
       actions: <Widget>[
         TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
+          onPressed: () => Navigator.pop(context),
           child: Text(
             strings.cancel,
             style: AppTextStyles.textStyle14(color: AppColors.muted),
           ),
         ),
         TextButton(
-          onPressed: () => Navigator.pop(dialogContext, controller.text),
+          onPressed: () => Navigator.pop(context, _controller.text),
           child: Text(
-            confirmLabel ?? strings.save,
+            widget.confirmLabel ?? strings.save,
             style: AppTextStyles.textStyle14(
               color: AppColors.coral,
               fontWeight: FontWeight.w800,
@@ -56,10 +107,8 @@ Future<String?> showTextInputDialog(
           ),
         ),
       ],
-    ),
-  );
-  controller.dispose();
-  return result;
+    );
+  }
 }
 
 /// Bottom sheet for one saved book: progress, personal rating, note and

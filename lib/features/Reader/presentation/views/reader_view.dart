@@ -272,151 +272,34 @@ class _ReaderViewState extends State<ReaderView> {
     required int currentPage,
   }) async {
     final strings = context.strings;
-    final pageController = TextEditingController(
-      text: '${existing?.page ?? currentPage}',
-    );
-    final quoteController = TextEditingController(text: existing?.quote);
-    final noteController = TextEditingController(text: existing?.note);
-    var colorIndex = existing?.colorIndex ?? 0;
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(
-            existing == null ? strings.addHighlight : strings.editHighlight,
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                TextField(
-                  controller: pageController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: strings.highlightPageLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: quoteController,
-                  maxLines: 3,
-                  maxLength: PageHighlight.maxQuoteLength,
-                  decoration: InputDecoration(
-                    labelText: strings.highlightQuoteLabel,
-                    hintText: strings.highlightQuoteHint,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: noteController,
-                  maxLines: 3,
-                  maxLength: PageHighlight.maxNoteLength,
-                  decoration: InputDecoration(
-                    labelText: strings.highlightNoteLabel,
-                    hintText: strings.highlightNoteHint,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  strings.highlightColorLabel,
-                  style: AppTextStyles.textStyle14(color: AppColors.muted),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: <Widget>[
-                    for (var i = 0; i < _highlightColors.length; i++)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 10),
-                        child: InkWell(
-                          onTap: () => setDialogState(() => colorIndex = i),
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: _highlightColors[i],
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: colorIndex == i
-                                    ? AppColors.cream
-                                    : Colors.transparent,
-                                width: 3,
-                              ),
-                            ),
-                            child: colorIndex == i
-                                ? const Icon(
-                                    Icons.check_rounded,
-                                    size: 18,
-                                    color: AppColors.navy,
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+      builder: (dialogContext) => _HighlightDialog(
+        existing: existing,
+        currentPage: currentPage,
+        colors: _highlightColors,
+        onDelete: existing == null
+            ? null
+            : () => _highlightsStore.remove(existing.id),
+        onSave: (page, quote, note, colorIndex) {
+          final now = DateTime.now();
+          return _highlightsStore.upsert(
+            PageHighlight(
+              id:
+                  existing?.id ??
+                  '${bookModel.favoriteId}_${now.microsecondsSinceEpoch}',
+              bookId: bookModel.favoriteId,
+              page: page ?? -1,
+              quote: quote,
+              note: note,
+              colorIndex: colorIndex,
+              createdAt: existing?.createdAt ?? now,
+              updatedAt: now,
             ),
-          ),
-          actions: <Widget>[
-            if (existing != null)
-              TextButton(
-                onPressed: () async {
-                  await _highlightsStore.remove(existing.id);
-                  if (dialogContext.mounted) {
-                    Navigator.of(dialogContext).pop(true);
-                  }
-                },
-                child: Text(
-                  strings.deleteHighlight,
-                  style: const TextStyle(color: AppColors.coral),
-                ),
-              ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(strings.cancel),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final page = int.tryParse(pageController.text.trim());
-                final now = DateTime.now();
-                final highlight = PageHighlight(
-                  id:
-                      existing?.id ??
-                      '${bookModel.favoriteId}_${now.microsecondsSinceEpoch}',
-                  bookId: bookModel.favoriteId,
-                  page: page ?? -1,
-                  quote: quoteController.text.trim(),
-                  note: noteController.text.trim(),
-                  colorIndex: colorIndex,
-                  createdAt: existing?.createdAt ?? now,
-                  updatedAt: now,
-                );
-                final ok = await _highlightsStore.upsert(highlight);
-                if (!dialogContext.mounted) return;
-                if (ok) {
-                  Navigator.of(dialogContext).pop(true);
-                } else {
-                  customSnackBar(dialogContext, strings.highlightInvalid);
-                }
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.coral,
-                foregroundColor: AppColors.navy,
-              ),
-              child: Text(strings.save),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
-    pageController.dispose();
-    quoteController.dispose();
-    noteController.dispose();
     if (saved == true && mounted) {
       _refreshHighlights();
       customSnackBar(context, strings.highlightSaved);
@@ -903,6 +786,189 @@ class _ReaderViewState extends State<ReaderView> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Highlight/note editor dialog. It owns its [TextEditingController]s and
+/// disposes them in [State.dispose], which runs only after the dialog
+/// route's exit animation finishes. Disposing them right after
+/// `await showDialog(...)` (the old code) crashed with "A
+/// TextEditingController was used after being disposed" because the
+/// closing dialog still rebuilds its text fields during the animation.
+class _HighlightDialog extends StatefulWidget {
+  const _HighlightDialog({
+    required this.existing,
+    required this.currentPage,
+    required this.colors,
+    required this.onSave,
+    required this.onDelete,
+  });
+
+  final PageHighlight? existing;
+  final int currentPage;
+  final List<Color> colors;
+  final Future<bool> Function(
+    int? page,
+    String quote,
+    String note,
+    int colorIndex,
+  )
+  onSave;
+  final Future<void> Function()? onDelete;
+
+  @override
+  State<_HighlightDialog> createState() => _HighlightDialogState();
+}
+
+class _HighlightDialogState extends State<_HighlightDialog> {
+  late final TextEditingController _pageController;
+  late final TextEditingController _quoteController;
+  late final TextEditingController _noteController;
+  late int _colorIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = TextEditingController(
+      text: '${widget.existing?.page ?? widget.currentPage}',
+    );
+    _quoteController = TextEditingController(text: widget.existing?.quote);
+    _noteController = TextEditingController(text: widget.existing?.note);
+    _colorIndex = widget.existing?.colorIndex ?? 0;
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    _quoteController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final existing = widget.existing;
+    return AlertDialog(
+      title: Text(
+        existing == null ? strings.addHighlight : strings.editHighlight,
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            TextField(
+              controller: _pageController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: strings.highlightPageLabel,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _quoteController,
+              maxLines: 3,
+              maxLength: PageHighlight.maxQuoteLength,
+              decoration: InputDecoration(
+                labelText: strings.highlightQuoteLabel,
+                hintText: strings.highlightQuoteHint,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _noteController,
+              maxLines: 3,
+              maxLength: PageHighlight.maxNoteLength,
+              decoration: InputDecoration(
+                labelText: strings.highlightNoteLabel,
+                hintText: strings.highlightNoteHint,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              strings.highlightColorLabel,
+              style: AppTextStyles.textStyle14(color: AppColors.muted),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: <Widget>[
+                for (var i = 0; i < widget.colors.length; i++)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 10),
+                    child: InkWell(
+                      onTap: () => setState(() => _colorIndex = i),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: widget.colors[i],
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _colorIndex == i
+                                ? AppColors.cream
+                                : Colors.transparent,
+                            width: 3,
+                          ),
+                        ),
+                        child: _colorIndex == i
+                            ? const Icon(
+                                Icons.check_rounded,
+                                size: 18,
+                                color: AppColors.navy,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        if (existing != null && widget.onDelete != null)
+          TextButton(
+            onPressed: () async {
+              await widget.onDelete!();
+              if (mounted) Navigator.of(context).pop(true);
+            },
+            child: Text(
+              strings.deleteHighlight,
+              style: const TextStyle(color: AppColors.coral),
+            ),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(
+          onPressed: () async {
+            final ok = await widget.onSave(
+              int.tryParse(_pageController.text.trim()),
+              _quoteController.text.trim(),
+              _noteController.text.trim(),
+              _colorIndex,
+            );
+            if (!mounted) return;
+            if (ok) {
+              Navigator.of(context).pop(true);
+            } else {
+              customSnackBar(context, strings.highlightInvalid);
+            }
+          },
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.coral,
+            foregroundColor: AppColors.navy,
+          ),
+          child: Text(strings.save),
+        ),
+      ],
     );
   }
 }

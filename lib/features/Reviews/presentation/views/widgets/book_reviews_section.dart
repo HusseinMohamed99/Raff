@@ -93,39 +93,18 @@ class _BookReviewsSectionState extends State<BookReviewsSection> {
 
   Future<void> _report(BookReview review) async {
     final strings = context.strings;
-    final reasonController = TextEditingController();
-    final send = await showDialog<bool>(
+    // The dialog owns its controller (disposed in State.dispose, after
+    // the exit animation) and returns the typed reason as its result.
+    final reason = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.reviewReport),
-        content: TextField(
-          controller: reasonController,
-          maxLines: 3,
-          maxLength: 500,
-          decoration: InputDecoration(
-            labelText: strings.reviewReportReason,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.coral,
-              foregroundColor: AppColors.navy,
-            ),
-            child: Text(strings.reviewReportSend),
-          ),
-        ],
+      builder: (dialogContext) => _ReportReasonDialog(
+        title: strings.reviewReport,
+        label: strings.reviewReportReason,
+        cancelLabel: strings.cancel,
+        sendLabel: strings.reviewReportSend,
       ),
     );
-    final reason = reasonController.text;
-    reasonController.dispose();
-    if (send != true || !mounted) return;
+    if (reason == null || !mounted) return;
     final error = await _service.reportReview(
       bookId: _bookId,
       reviewUid: review.uid,
@@ -434,6 +413,63 @@ class _BookReviewsSectionState extends State<BookReviewsSection> {
               );
             },
           ),
+      ],
+    );
+  }
+}
+
+class _ReportReasonDialog extends StatefulWidget {
+  const _ReportReasonDialog({
+    required this.title,
+    required this.label,
+    required this.cancelLabel,
+    required this.sendLabel,
+  });
+
+  final String title;
+  final String label;
+  final String cancelLabel;
+  final String sendLabel;
+
+  @override
+  State<_ReportReasonDialog> createState() => _ReportReasonDialogState();
+}
+
+class _ReportReasonDialogState extends State<_ReportReasonDialog> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        maxLines: 3,
+        maxLength: 500,
+        decoration: InputDecoration(
+          labelText: widget.label,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(widget.cancelLabel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.coral,
+            foregroundColor: AppColors.navy,
+          ),
+          child: Text(widget.sendLabel),
+        ),
       ],
     );
   }

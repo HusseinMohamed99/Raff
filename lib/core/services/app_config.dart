@@ -19,8 +19,8 @@ abstract final class AppConfig {
   /// Keep in sync with `version:` in pubspec.yaml (currently 2.8.3+21).
   /// `package_info_plus` is not an approved direct dependency, so the
   /// force-update gate compares against this constant instead.
-  static const String appVersion = '2.8.3';
-  static const String appBuildNumber = '17';
+  static const String appVersion = '2.8.4';
+  static const String appBuildNumber = '22';
 
   static const String googleBooksApiKey = String.fromEnvironment(
     'GOOGLE_BOOKS_API_KEY',
