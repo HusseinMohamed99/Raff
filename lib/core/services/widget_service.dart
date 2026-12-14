@@ -17,6 +17,7 @@ class WidgetService {
     required bool arabic,
   }) async {
     try {
+      await HomeWidget.setAppGroupId('group.com.hsmsoftware.raff');
       await HomeWidget.saveWidgetData<String>(
         'current_book',
         truncateTitle(currentBook),
@@ -30,6 +31,7 @@ class WidgetService {
       await HomeWidget.updateWidget(
         name: 'RaffWidgetProvider',
         androidName: 'RaffWidgetProvider',
+        iOSName: 'RaffWidget',
       );
     } catch (_) {
       // Widget is optional; never crash the app for it.
