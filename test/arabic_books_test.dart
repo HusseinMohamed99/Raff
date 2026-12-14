@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raff/core/services/api_service.dart';
 import 'package:raff/core/utils/arabic_books.dart';
@@ -6,6 +7,14 @@ import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/features/Home/data/models/book_model/volume_info.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:raff/features/Search/data/models/search_filters.dart';
+import 'package:raff/features/Sources/data/book_sources.dart';
+
+class _OfflineGutendex extends GutendexService {
+  _OfflineGutendex() : super(Dio());
+  @override
+  Future<List<BookModel>> search(String query, {int limit = 10}) async =>
+      const <BookModel>[];
+}
 
 class _FakeApi implements ApiService {
   final List<String> endpoints = <String>[];
@@ -66,7 +75,7 @@ void main() {
     'Arabic category endpoint uses Arabic query + langRestrict=ar',
     () async {
       final api = _FakeApi();
-      final repo = HomeRepoImpl(api);
+      final repo = HomeRepoImpl(api, gutendex: _OfflineGutendex());
       final result = await repo.getFeaturedBooks(
         category: 'أدب عربي',
         language: 'ar',
@@ -85,7 +94,7 @@ void main() {
 
   test('search endpoint carries langRestrict from filters', () async {
     final api = _FakeApi();
-    final repo = HomeRepoImpl(api);
+    final repo = HomeRepoImpl(api, gutendex: _OfflineGutendex());
     await repo.searchBooks(
       'نجيب محفوظ',
       filters: const SearchFilters(language: 'ar'),
