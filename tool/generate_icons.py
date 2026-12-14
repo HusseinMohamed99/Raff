@@ -215,6 +215,10 @@ def collect_targets(source_root):
     targets["web/icons/Icon-maskable-192.png"] = 192
     targets["web/icons/Icon-maskable-512.png"] = 512
     targets["web/favicon.png"] = 32
+    launch = "ios/Runner/Assets.xcassets/LaunchImage.imageset"
+    targets[f"{launch}/LaunchImage.png"] = 168
+    targets[f"{launch}/LaunchImage@2x.png"] = 336
+    targets[f"{launch}/LaunchImage@3x.png"] = 504
     return targets
 
 
