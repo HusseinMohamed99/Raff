@@ -15,10 +15,11 @@ import 'package:raff/features/Sources/data/book_sources.dart';
 /// network or the daily quota fails, the cached page is served instead
 /// (labelled by the UI with «آخر تحديث») rather than an empty shelf.
 class HomeRepoImpl implements HomeRepo {
-  HomeRepoImpl(this.apiService, {this.cacheStore, GutendexService? gutendex})
-    : gutendex = gutendex ?? GutendexService(Dio());
+  /// [gutendex] is opt-in: production wiring passes a live service, while
+  /// tests that omit it stay fully offline/deterministic (no live network).
+  HomeRepoImpl(this.apiService, {this.cacheStore, this.gutendex});
 
-  final GutendexService gutendex;
+  final GutendexService? gutendex;
 
   final ApiService apiService;
   final AppCacheStore? cacheStore;
@@ -129,8 +130,8 @@ class HomeRepoImpl implements HomeRepo {
     // Merge Project Gutenberg classics (full text, downloadable) into the
     // first search page, deduped against Google results. Failure is silent:
     // Google results still show honestly on their own.
-    if (startIndex == 0 && query.trim().isNotEmpty) {
-      final classics = await gutendex.search(query.trim());
+    if (startIndex == 0 && query.trim().isNotEmpty && gutendex != null) {
+      final classics = await gutendex!.search(query.trim());
       if (classics.isNotEmpty) {
         return filtered.map(
           (page) => page.copyWith(

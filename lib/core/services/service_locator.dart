@@ -5,6 +5,7 @@ import 'package:raff/core/services/reminder_service.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:raff/features/Downloads/data/download_service.dart';
 import 'package:raff/features/Reviews/data/reviews_service.dart';
+import 'package:raff/features/Sources/data/book_sources.dart';
 import 'package:raff/features/Sync/data/cloud_sync_service.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
@@ -25,6 +26,7 @@ void setupLocator(SharedPreferences preferences) {
     HomeRepoImpl(
       getIt.get<ApiService>(),
       cacheStore: getIt.get<AppCacheStore>(),
+      gutendex: GutendexService(Dio()),
     ),
   );
 }
