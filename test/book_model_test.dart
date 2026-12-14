@@ -132,7 +132,7 @@ void main() {
       });
       expect(
         book.thumbnailUrl,
-        'https://books.google.com/books/content?id=123',
+        'https://books.google.com/books/content?id=123&zoom=3',
       );
     });
   });

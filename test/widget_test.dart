@@ -112,7 +112,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Test Book'), findsOneWidget);
+    expect(find.text('Test Book'), findsWidgets); // list title + jacket
     expect(find.text('Unknown author'), findsOneWidget);
     expect(find.byType(BookCover), findsOneWidget);
   });

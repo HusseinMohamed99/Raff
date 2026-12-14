@@ -178,7 +178,9 @@ class HomeRepoImpl implements HomeRepo {
       }
       final totalItems = data['totalItems'] as int? ?? books.length;
       final page = BookPage(
-        books: preferArabic ? preferArabicBooks(books) : books,
+        books: preferCoverBooks(
+          preferArabic ? preferArabicBooks(books) : books,
+        ),
         totalItems: totalItems,
         startIndex: startIndex,
       );
@@ -201,4 +203,12 @@ class HomeRepoImpl implements HomeRepo {
       return left(ServerFailure('Books are unavailable right now.'));
     }
   }
+}
+
+/// Stable partition: editions with a real cover lead the shelf, coverless
+/// scans follow — the shelf never opens on blank dark rectangles.
+List<BookModel> preferCoverBooks(List<BookModel> books) {
+  final withCover = books.where((book) => book.hasCover).toList();
+  if (withCover.isEmpty || withCover.length == books.length) return books;
+  return <BookModel>[...withCover, ...books.where((book) => !book.hasCover)];
 }

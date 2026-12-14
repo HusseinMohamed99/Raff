@@ -103,6 +103,7 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
           child: BookCover(
             imageUrl: book.thumbnailUrl,
             title: book.displayTitle,
+            author: book.displayAuthor,
             width: 176,
             height: 258,
             radius: 14,

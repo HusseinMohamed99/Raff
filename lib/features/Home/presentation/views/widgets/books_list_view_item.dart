@@ -38,6 +38,7 @@ class BooksListViewItem extends StatelessWidget {
               BookCover(
                 imageUrl: bookModel.thumbnailUrl,
                 title: bookModel.displayTitle,
+                author: bookModel.displayAuthor,
                 width: 64,
                 height: 94,
               ),

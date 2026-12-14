@@ -68,6 +68,7 @@ class BookShelfRow extends StatelessWidget {
               final cover = BookCover(
                 imageUrl: book.thumbnailUrl,
                 title: book.displayTitle,
+                author: book.displayAuthor,
                 width: 112,
                 height: 164,
               );
