@@ -16,11 +16,15 @@
 ///   --dart-define=FIREBASE_PROJECT_ID=raff-cc603
 /// ```
 abstract final class AppConfig {
-  /// Keep in sync with `version:` in pubspec.yaml (currently 2.10.1+25).
+  /// Keep in sync with `version:` in pubspec.yaml (currently 2.10.2+26).
   /// `package_info_plus` is not an approved direct dependency, so the
   /// force-update gate compares against this constant instead.
-  static const String appVersion = '2.10.1';
-  static const String appBuildNumber = '25';
+  static const String appVersion = '2.10.2';
+  static const String appBuildNumber = '26';
+
+  /// Public privacy policy, in Raff's own Night Shelf identity.
+  static const String privacyPolicyUrl =
+      'https://husseinmohamed99.github.io/privacy/raff/';
 
   static const String googleBooksApiKey = String.fromEnvironment(
     'GOOGLE_BOOKS_API_KEY',

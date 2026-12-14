@@ -268,9 +268,12 @@ class _SettingsViewState extends State<SettingsView> {
                       style: AppTextStyles.textStyle14(color: AppColors.muted),
                     ),
                     const _Divider(),
-                    _RowHeader(
+                    _ActionRow(
                       icon: Icons.shield_rounded,
                       title: strings.privacyTitle,
+                      subtitle: strings.privacyPolicySubtitle,
+                      onTap: () =>
+                          urlLauncher(context, AppConfig.privacyPolicyUrl),
                     ),
                     const SizedBox(height: 8),
                     Text(
