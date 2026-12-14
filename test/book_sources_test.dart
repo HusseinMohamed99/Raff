@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raff/features/Downloads/data/download_eligibility.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
@@ -86,6 +90,75 @@ void main() {
     });
   });
 
+  group('bundled classics fallback', () {
+    test('direct Gutenberg URLs for a known classic', () {
+      expect(
+        BundledClassics.textUrl(84),
+        'https://www.gutenberg.org/files/84/84-0.txt',
+      );
+      expect(
+        BundledClassics.coverUrl(84),
+        'https://www.gutenberg.org/cache/epub/84/pg84.cover.medium.jpg',
+      );
+    });
+    test('matches by title and by author', () {
+      final byTitle = BundledClassics.match('Frankenstein');
+      expect(byTitle.single.id, 'gutenberg-84');
+      expect(byTitle.single.fullTextUrl, contains('84-0.txt'));
+      expect(BundledClassics.match('Jane Austen').single.id, 'gutenberg-1342');
+      expect(BundledClassics.match('no such book xyz'), isEmpty);
+    });
+    test(
+      'Gutendex outage falls back to bundled classics after retry',
+      () async {
+        var calls = 0;
+        final dio = Dio()
+          ..httpClientAdapter = _FakeAdapter((_) {
+            calls++;
+            throw DioException(
+              requestOptions: RequestOptions(path: '/books/'),
+              type: DioExceptionType.badResponse,
+            );
+          });
+        final service = GutendexService(dio, retryDelay: Duration.zero);
+        final books = await service.search('Pride and Prejudice');
+        expect(calls, 2); // one retry with backoff, then fallback
+        expect(books.single.id, 'gutenberg-1342');
+        expect(books.single.source, BookSource.gutenberg);
+      },
+    );
+    test('Gutendex success merges bundled match without duplicates', () async {
+      final dio = Dio()
+        ..httpClientAdapter = _FakeAdapter(
+          (_) => ResponseBody.fromString(
+            jsonEncode({
+              'results': [
+                {
+                  'id': 84,
+                  'title': 'Frankenstein; or, The modern Prometheus',
+                  'authors': [
+                    {'name': 'Shelley, Mary Wollstonecraft'},
+                  ],
+                  'languages': ['en'],
+                  'formats': {
+                    'text/plain; charset=utf-8':
+                        'https://www.gutenberg.org/ebooks/84.txt.utf-8',
+                  },
+                },
+              ],
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: ['application/json'],
+            },
+          ),
+        );
+      final service = GutendexService(dio, retryDelay: Duration.zero);
+      final books = await service.search('Frankenstein');
+      expect(books.where((b) => b.id == 'gutenberg-84').length, 1);
+    });
+  });
+
   group('text reader helpers', () {
     test('strips Gutenberg boilerplate', () {
       const raw =
@@ -102,4 +175,17 @@ void main() {
       expect(pages.every((p) => p.isNotEmpty), isTrue);
     });
   });
+}
+
+class _FakeAdapter implements HttpClientAdapter {
+  _FakeAdapter(this._handler);
+  final ResponseBody Function(RequestOptions) _handler;
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => _handler(options);
+  @override
+  void close({bool force = false}) {}
 }
