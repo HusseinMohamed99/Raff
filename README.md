@@ -235,4 +235,4 @@ slots and fill size/date first — see `docs/README-slots.md`.
   without them the app runs fully without either.
 - Daily reading reminder is a local notification scheduled on-device.
 - No ads, no in-app purchases, no sale of data. Public privacy policy:
-  https://husseinmohamed99.github.io/Raff/privacy.html
+  https://husseinmohamed99.github.io/privacy/raff/

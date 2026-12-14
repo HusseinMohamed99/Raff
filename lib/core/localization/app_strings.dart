@@ -330,6 +330,8 @@ class AppStrings {
   String versionLabel(String version) =>
       _pick('الإصدار $version', 'Version $version');
   String get privacyTitle => _pick('الخصوصية', 'Privacy');
+  String get privacyPolicySubtitle =>
+      _pick('اقرأ سياسة الخصوصية كاملة', 'Read the full privacy policy');
   String get privacyBody => _pick(
     'رفّك وملاحظاتك وتقدمك محفوظة على جهازك، والحساب اختياري: لو سجّلت دخول بتتزامن نسخة من رفّك لحسابك بس عشان توصله من أجهزتك، وتقدر تحذف الحساب والنسخة دي في أي وقت. لو نشرت تقييمًا لكتاب، تقييمك والاسم اللي اخترته بيظهروا علنًا لقرّاء رفّ وتقدر تحذفه في أي وقت. الكتب وبياناتها من Google Books، والأغلفة ممكن تتحسّن من Open Library، والكلاسيكيات كاملة النص من Project Gutenberg، وكل ده بيحتاج نت. متابعة الأعطال والتحديثات عن بُعد بتشتغل بس لو المطوّر فعّلها بمفاتيحه.',
     'Your shelf, notes and progress live on your device, and an account is optional: if you sign in, a copy of your shelf syncs to your account only so your devices can reach it, and you can delete the account and that copy anytime. If you publish a book review, your review and chosen name are shown publicly to Raff readers and you can delete it anytime. Books and data come from Google Books, covers may be enriched by Open Library, and full-text classics come from Project Gutenberg; all need internet. Crash reporting and remote updates run only if the developer enabled them with his keys.',

@@ -66,4 +66,17 @@ void main() {
       expect(labels.map((label) => label.group(1)), [tag, tag]);
     }
   });
+
+  test('Both landing languages link the Raff privacy page', () {
+    final pages = File('docs/index.html')
+        .readAsStringSync()
+        .split('id="content-en"');
+    for (final page in pages) {
+      expect(
+        page,
+        contains('https://husseinmohamed99.github.io/privacy/raff/'),
+      );
+      expect(page, isNot(contains('href="privacy.html"')));
+    }
+  });
 }
