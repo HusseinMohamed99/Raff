@@ -31,13 +31,13 @@ void main() {
     () {
       final html = File('docs/index.html').readAsStringSync();
       final galleries = html
-          .split('<div class="carousel" data-carousel>')
+          .split('<div class="shots-row" data-shots>')
           .skip(1)
           .toList();
       expect(galleries, hasLength(2));
       for (final (index, gallery) in galleries.indexed) {
         final images = RegExp(r'src="(screenshots/[^"]+)"')
-            .allMatches(gallery.split('</div></div>').first)
+            .allMatches(gallery.split('</section>').first)
             .map((match) => match.group(1)!);
         final suffix = index == 0 ? '' : '-en';
         expect(images, contains('screenshots/05-settings$suffix.png'));
