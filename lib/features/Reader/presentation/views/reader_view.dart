@@ -1279,8 +1279,9 @@ class _HighlightDialogState extends State<_HighlightDialog> {
         if (existing != null)
           TextButton(
             onPressed: () async {
+              final navigator = Navigator.of(context);
               await widget.store.remove(existing.id);
-              if (mounted) Navigator.of(context).pop(true);
+              if (mounted) navigator.pop(true);
             },
             child: Text(
               strings.deleteHighlight,
@@ -1307,11 +1308,12 @@ class _HighlightDialogState extends State<_HighlightDialog> {
               createdAt: existing?.createdAt ?? now,
               updatedAt: now,
             );
+            final navigator = Navigator.of(context);
             final ok = await widget.store.upsert(highlight);
             if (!mounted) return;
             if (ok) {
-              Navigator.of(context).pop(true);
-            } else {
+              navigator.pop(true);
+            } else if (context.mounted) {
               customSnackBar(context, strings.highlightInvalid);
             }
           },
