@@ -60,17 +60,21 @@ h2{font-size:clamp(1.7rem,5vw,2.4rem);margin:6px 0 14px;line-height:1.3}
 .new-card{display:flex;flex-wrap:wrap;gap:18px;align-items:center;border-color:#EF826266;background:linear-gradient(135deg,#2A1746,#1B1533 60%)}
 .ver-badge{font-size:2rem;font-weight:900;color:var(--gold);background:#F4C95D1a;border:1px dashed #F4C95D88;border-radius:18px;padding:10px 22px;white-space:nowrap}
 .new-card p{flex:1 1 260px;margin:0;color:var(--muted)}
-/* CAROUSEL */
-.carousel{position:relative;max-width:330px;margin:8px auto 0}
-.phone{border:3px solid #3D3270;border-radius:42px;padding:12px;background:#0B0718;box-shadow:0 30px 60px #000b,0 0 70px #EF82622e}
-.phone .notch{width:90px;height:6px;border-radius:3px;background:#3D3270;margin:0 auto 10px}
-.slides{position:relative;border-radius:30px;overflow:hidden;aspect-ratio:9/19}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .7s}
-.slides img.on{opacity:1}
-.cap{text-align:center;color:var(--muted);min-height:1.8em;margin-top:14px;font-weight:600}
-.dots{display:flex;gap:8px;justify-content:center;margin-top:6px}
-.dots button{width:11px;height:11px;border-radius:50%;border:0;background:#453A7A;cursor:pointer;padding:0}
-.dots button.on{background:var(--coral);transform:scale(1.25)}
+/* SCREENSHOTS SIDE BY SIDE */
+.shots-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:22px;align-items:start}
+.shot{margin:0;transition:transform .45s ease}
+.shot .phone{border:3px solid #3D3270;border-radius:34px;padding:9px;background:#0B0718;box-shadow:0 22px 44px #000b;transition:border-color .45s,box-shadow .45s}
+.phone .notch{width:56px;height:5px;border-radius:3px;background:#3D3270;margin:0 auto 8px}
+.shot img{display:block;width:100%;aspect-ratio:9/19;object-fit:cover;object-position:top;border-radius:24px}
+.shot figcaption{text-align:center;color:var(--muted);font-weight:600;font-size:.92rem;margin-top:12px;line-height:1.55;transition:color .45s}
+.shot.on{transform:translateY(-8px)}
+.shot.on .phone{border-color:var(--coral);box-shadow:0 30px 54px #000c,0 0 44px #EF826255}
+.shot.on figcaption{color:var(--gold)}
+@media (max-width:760px){
+.shots-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+.shot:last-child{grid-column:1/-1;justify-self:center;width:min(52%,220px)}
+.shot figcaption{font-size:.88rem}
+}
 /* FEATURES */
 .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;margin-top:18px}
 .feat{background:linear-gradient(165deg,var(--card),var(--navy2));border:1px solid var(--line);border-radius:24px;padding:22px;transition:transform .18s,border-color .18s}
@@ -100,7 +104,7 @@ details p{color:var(--muted);margin:8px 0 0}
 .status.info{background:#8AB4FF1f;color:#A9C6FF;border:1px solid #8AB4FF55}
 footer{padding:48px 0 60px;text-align:center;color:var(--muted)}
 footer .shelf-board{max-width:420px;margin:0 auto 26px}
-@media (prefers-reduced-motion:reduce){.marquee-track{animation:none}.slides img{transition:none}}
+@media (prefers-reduced-motion:reduce){.marquee-track{animation:none}.shot,.shot .phone{transition:none}}
 </style>
 </head>
 <body>
@@ -156,16 +160,13 @@ footer .shelf-board{max-width:420px;margin:0 auto 26px}
 <section id="shots-ar">
   <span class="kicker">لمحة حقيقية</span>
   <h2>شوف رفّ بعينك</h2>
-  <p style="color:var(--muted)">لقطات حقيقية من التطبيق على محاكي Pixel 10 Pro — بتتقلب لوحدها، ودوس على النقط للتنقل.</p>
-  <div class="carousel" data-carousel>
-    <div class="phone"><div class="notch"></div><div class="slides">
-      <img src="screenshots/01-home.png" alt="الرئيسية — أرفف وتصنيفات جاهزة" data-cap="🏠 الرئيسية — أرفف وتصنيفات جاهزة">
-      <img src="screenshots/02-search.png" alt="البحث — صف فلاتر مدمج ونتائج حقيقية" data-cap="🔎 البحث — فلاتر مدمجة ونتائج حقيقية" loading="lazy">
-      <img src="screenshots/03-details.png" alt="تفاصيل الكتاب — بيانات حقيقية ومعاينة" data-cap="📖 تفاصيل الكتاب — بيانات حقيقية ومعاينة" loading="lazy">
-      <img src="screenshots/04-my-shelf.png" alt="رفّي — مكتبتك وهدفك وسلسلتك" data-cap="📚 رفّي — مكتبتك وهدفك وسلسلتك" loading="lazy">
-      <img src="screenshots/05-settings.png" alt="الإعدادات — القراءة والتنبيهات" data-cap="⚙️ الإعدادات — القراءة والتنبيهات" loading="lazy">
-    </div></div>
-    <p class="cap"></p><div class="dots"></div>
+  <p style="color:var(--muted)">لقطات حقيقية من التطبيق على محاكي Pixel 10 Pro — كلها جنب بعض، والإضاءة بتتنقل بينهم لوحدها.</p>
+  <div class="shots-row" data-shots>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/01-home.png" alt="الرئيسية — أرفف وتصنيفات جاهزة"></div><figcaption>🏠 الرئيسية — أرفف وتصنيفات جاهزة</figcaption></figure>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/02-search.png" alt="البحث — صف فلاتر مدمج ونتائج حقيقية" loading="lazy"></div><figcaption>🔎 البحث — فلاتر مدمجة ونتائج حقيقية</figcaption></figure>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/03-details.png" alt="تفاصيل الكتاب — بيانات حقيقية ومعاينة" loading="lazy"></div><figcaption>📖 تفاصيل الكتاب — بيانات حقيقية ومعاينة</figcaption></figure>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/04-my-shelf.png" alt="رفّي — مكتبتك وهدفك وسلسلتك" loading="lazy"></div><figcaption>📚 رفّي — مكتبتك وهدفك وسلسلتك</figcaption></figure>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/05-settings.png" alt="الإعدادات — القراءة والتنبيهات" loading="lazy"></div><figcaption>⚙️ الإعدادات — القراءة والتنبيهات</figcaption></figure>
   </div>
 </section>
 
@@ -279,16 +280,13 @@ footer .shelf-board{max-width:420px;margin:0 auto 26px}
 <section id="shots-en">
   <span class="kicker">A real look</span>
   <h2>See Raff for yourself</h2>
-  <p style="color:var(--muted)">Real screenshots from the Pixel 10 Pro emulator — they rotate on their own; tap the dots to jump.</p>
-  <div class="carousel" data-carousel>
-    <div class="phone"><div class="notch"></div><div class="slides">
-      <img src="screenshots/01-home-en.png" alt="Home — shelves and ready categories" data-cap="🏠 Home — shelves and ready categories">
-      <img src="screenshots/02-search-en.png" alt="Search — compact filters and real results" data-cap="🔎 Search — compact filters, real results" loading="lazy">
-      <img src="screenshots/03-details-en.png" alt="Book details — real data and preview" data-cap="📖 Book details — real data and preview" loading="lazy">
-      <img src="screenshots/04-my-shelf-en.png" alt="My shelf — your library, goal and streak" data-cap="📚 My shelf — library, goal and streak" loading="lazy">
-      <img src="screenshots/05-settings-en.png" alt="Settings — reading and notifications" data-cap="⚙️ Settings — reading and notifications" loading="lazy">
-    </div></div>
-    <p class="cap"></p><div class="dots"></div>
+  <p style="color:var(--muted)">Real screenshots from the Pixel 10 Pro emulator — all side by side, with the highlight moving between them on its own.</p>
+  <div class="shots-row" data-shots>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/01-home-en.png" alt="Home — shelves and ready categories"></div><figcaption>🏠 Home — shelves and ready categories</figcaption></figure>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/02-search-en.png" alt="Search — compact filters and real results" loading="lazy"></div><figcaption>🔎 Search — compact filters, real results</figcaption></figure>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/03-details-en.png" alt="Book details — real data and preview" loading="lazy"></div><figcaption>📖 Book details — real data and preview</figcaption></figure>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/04-my-shelf-en.png" alt="My shelf — your library, goal and streak" loading="lazy"></div><figcaption>📚 My shelf — library, goal and streak</figcaption></figure>
+    <figure class="shot"><div class="phone"><div class="notch"></div><img src="screenshots/05-settings-en.png" alt="Settings — reading and notifications" loading="lazy"></div><figcaption>⚙️ Settings — reading and notifications</figcaption></figure>
   </div>
 </section>
 
@@ -361,15 +359,19 @@ function set(lang){var isEn=lang==='en';ar.hidden=isEn;en.hidden=!isEn;document.
 var saved=null;try{saved=localStorage.getItem('raff-lang')}catch(e){}
 set(saved==='en'?'en':'ar');
 btn.addEventListener('click',function(){set(en.hidden?'en':'ar')});
-document.querySelectorAll('[data-carousel]').forEach(function(c){
-  var imgs=c.querySelectorAll('.slides img'),cap=c.querySelector('.cap'),dots=c.querySelector('.dots'),i=0,timer=null;
-  imgs.forEach(function(_,n){var d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Screenshot '+(n+1));d.addEventListener('click',function(){go(n);restart()});dots.appendChild(d)});
-  var dotBtns=dots.querySelectorAll('button');
-  function go(n){i=(n+imgs.length)%imgs.length;imgs.forEach(function(im,k){im.classList.toggle('on',k===i)});dotBtns.forEach(function(d,k){d.classList.toggle('on',k===i)});cap.textContent=imgs[i].getAttribute('data-cap')||''}
-  function restart(){clearInterval(timer);timer=setInterval(function(){if(!c.offsetParent)return;go(i+1)},3200)}
+document.querySelectorAll('[data-shots]').forEach(function(row){
+  var shots=row.querySelectorAll('.shot'),i=0,timer=null;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function go(n){i=(n+shots.length)%shots.length;shots.forEach(function(sh,k){sh.classList.toggle('on',k===i)})}
+  function restart(){if(reduced)return;clearInterval(timer);timer=setInterval(function(){if(!row.offsetParent)return;go(i+1)},3200)}
+  function pause(){clearInterval(timer)}
   go(0);restart();
-  c.addEventListener('mouseenter',function(){clearInterval(timer)});
-  c.addEventListener('mouseleave',restart);
+  row.addEventListener('mouseenter',pause);
+  row.addEventListener('mouseleave',restart);
+  row.addEventListener('touchstart',pause,{passive:true});
+  row.addEventListener('touchend',restart,{passive:true});
+  row.addEventListener('focusin',pause);
+  row.addEventListener('focusout',restart);
 });
 })();
 </script>
