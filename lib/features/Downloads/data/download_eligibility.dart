@@ -18,6 +18,13 @@ class DownloadOffer {
 /// is scraped or bypassed.
 abstract final class DownloadEligibility {
   static DownloadOffer? offerFor(BookModel book) {
+    // Project Gutenberg public-domain full text: real offline download.
+    final fullText = book.fullTextUrl;
+    if (book.source == BookSource.gutenberg &&
+        fullText != null &&
+        fullText.startsWith('https://')) {
+      return DownloadOffer(format: 'txt', url: fullText);
+    }
     final access = book.accessInfo;
     if (access == null) return null;
     final isFree =

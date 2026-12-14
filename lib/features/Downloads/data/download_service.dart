@@ -196,6 +196,11 @@ class DownloadService {
   }
 
   static bool _hasValidMagic(List<int> head, String format) {
+    if (format == 'txt') {
+      // Gutenberg plain text: reject HTML error pages, accept real text.
+      final text = String.fromCharCodes(head).trimLeft().toLowerCase();
+      return head.isNotEmpty && !text.startsWith('<');
+    }
     if (format == 'pdf') {
       // %PDF
       return head.length >= 4 &&

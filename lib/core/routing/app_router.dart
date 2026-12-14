@@ -10,6 +10,7 @@ import 'package:raff/features/Insights/presentation/views/insights_view.dart';
 import 'package:raff/features/Isbn/presentation/views/isbn_scan_view.dart';
 import 'package:raff/features/Onboarding/presentation/views/onboarding_view.dart';
 import 'package:raff/features/Reader/presentation/views/reader_view.dart';
+import 'package:raff/features/Reader/presentation/views/text_reader_view.dart';
 import 'package:raff/features/Search/presentation/views/search_view.dart';
 import 'package:raff/features/Settings/presentation/views/settings_view.dart';
 import 'package:raff/features/Splash/presentation/views/splash_view.dart';
@@ -53,8 +54,13 @@ abstract class AppRouter {
       ),
       GoRoute(
         path: readerView,
-        builder: (context, state) =>
-            ReaderView(bookModel: state.extra as BookModel),
+        builder: (context, state) {
+          final book = state.extra as BookModel;
+          // Gutenberg classics open in the native full-text reader.
+          return book.fullTextUrl != null
+              ? TextReaderView(bookModel: book)
+              : ReaderView(bookModel: book);
+        },
       ),
       GoRoute(
         path: downloadsView,
