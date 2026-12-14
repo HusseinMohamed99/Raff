@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:raff/core/errors/failures.dart';
 import 'package:raff/core/services/api_service.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
@@ -132,6 +134,44 @@ void main() {
       );
     });
 
+    test(
+      'search without injected Gutendex stays offline (Google only)',
+      () async {
+        final apiService = _FakeApiService(
+          handler: (_) async => <String, dynamic>{
+            'items': <dynamic>[_validBookJson('1', 'Frankenstein')],
+          },
+        );
+        final result = await HomeRepoImpl(apiService)
+            .searchBooks('Frankenstein');
+        result.fold(
+          (failure) => fail('Expected Right, got $failure'),
+          (page) => expect(page.books.map((b) => b.id), <String>['1']),
+        );
+      },
+    );
+
+    test('stubbed Gutendex merges bundled classic deterministically', () async {
+      final apiService = _FakeApiService(
+        handler: (_) async => <String, dynamic>{
+          'items': <dynamic>[_validBookJson('1', 'Some Book')],
+        },
+      );
+      final dio = Dio()..httpClientAdapter = _ThrowingAdapter();
+      final repo = HomeRepoImpl(
+        apiService,
+        gutendex: GutendexService(dio, retryDelay: Duration.zero),
+      );
+      final result = await repo.searchBooks('Frankenstein');
+      result.fold(
+        (failure) => fail('Expected Right, got $failure'),
+        (page) => expect(
+          page.books.map((b) => b.id),
+          containsAll(<String>['1', 'gutenberg-84']),
+        ),
+      );
+    });
+
     test('returns empty list when data["items"] is null', () async {
       final apiService = _FakeApiService(
         handler: (_) async => <String, dynamic>{'items': null},
@@ -199,4 +239,18 @@ void main() {
       },
     );
   });
+}
+
+class _ThrowingAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => throw DioException(
+    requestOptions: options,
+    type: DioExceptionType.badResponse,
+  );
+  @override
+  void close({bool force = false}) {}
 }
