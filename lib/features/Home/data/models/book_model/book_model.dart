@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:raff/core/utils/cover_url.dart';
+
 import 'access_info.dart';
 import 'sale_info.dart';
 import 'volume_info.dart';
@@ -68,16 +70,9 @@ extension BookModelDisplay on BookModel {
     return authors.map((author) => author.toString()).join(', ');
   }
 
-  String? get thumbnailUrl {
-    final thumbnail = volumeInfo.imageLinks?.thumbnail;
-    final raw = (thumbnail != null && thumbnail.isNotEmpty)
-        ? thumbnail
-        : volumeInfo.imageLinks?.smallThumbnail;
-    if (raw == null || raw.isEmpty) {
-      return null;
-    }
-    return raw.startsWith('http://') ? 'https://${raw.substring(7)}' : raw;
-  }
+  String? get thumbnailUrl => upgradeCoverUrl(volumeInfo.imageLinks?.best);
+
+  bool get hasCover => thumbnailUrl != null;
 
   /// Stable identity for favorites: API id, falling back to the title.
   String get favoriteId => id ?? displayTitle;

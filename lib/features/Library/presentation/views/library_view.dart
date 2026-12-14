@@ -524,6 +524,7 @@ class _FavoriteRow extends StatelessWidget {
             BookCover(
               imageUrl: book.thumbnail,
               title: book.title,
+              author: book.author,
               width: 64,
               height: 94,
             ),
