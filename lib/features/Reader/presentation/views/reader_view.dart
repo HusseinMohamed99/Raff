@@ -935,8 +935,9 @@ class _HighlightDialogState extends State<_HighlightDialog> {
         if (existing != null && widget.onDelete != null)
           TextButton(
             onPressed: () async {
+              final navigator = Navigator.of(context);
               await widget.onDelete!();
-              if (mounted) Navigator.of(context).pop(true);
+              if (mounted) navigator.pop(true);
             },
             child: Text(
               strings.deleteHighlight,
@@ -949,6 +950,8 @@ class _HighlightDialogState extends State<_HighlightDialog> {
         ),
         FilledButton(
           onPressed: () async {
+            final navigator = Navigator.of(context);
+            final messenger = ScaffoldMessenger.of(context);
             final ok = await widget.onSave(
               int.tryParse(_pageController.text.trim()),
               _quoteController.text.trim(),
@@ -957,9 +960,11 @@ class _HighlightDialogState extends State<_HighlightDialog> {
             );
             if (!mounted) return;
             if (ok) {
-              Navigator.of(context).pop(true);
+              navigator.pop(true);
             } else {
-              customSnackBar(context, strings.highlightInvalid);
+              messenger.showSnackBar(
+                SnackBar(content: Text(strings.highlightInvalid)),
+              );
             }
           },
           style: FilledButton.styleFrom(
