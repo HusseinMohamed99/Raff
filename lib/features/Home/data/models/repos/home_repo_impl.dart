@@ -9,12 +9,16 @@ import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/features/Home/data/models/book_page.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo.dart';
 import 'package:raff/features/Search/data/models/search_filters.dart';
+import 'package:raff/features/Sources/data/book_sources.dart';
 
 /// Google Books implementation. First pages are cached offline; when the
 /// network or the daily quota fails, the cached page is served instead
 /// (labelled by the UI with «آخر تحديث») rather than an empty shelf.
 class HomeRepoImpl implements HomeRepo {
-  HomeRepoImpl(this.apiService, {this.cacheStore});
+  HomeRepoImpl(this.apiService, {this.cacheStore, GutendexService? gutendex})
+    : gutendex = gutendex ?? GutendexService(Dio());
+
+  final GutendexService gutendex;
 
   final ApiService apiService;
   final AppCacheStore? cacheStore;
@@ -118,10 +122,24 @@ class HomeRepoImpl implements HomeRepo {
       preferArabic: filters.language == 'ar',
     );
     // Year window filters the real returned page (no API parameter exists).
-    return result.map(
+    final filtered = result.map(
       (page) =>
           page.copyWith(books: page.books.where(filters.acceptsYear).toList()),
     );
+    // Merge Project Gutenberg classics (full text, downloadable) into the
+    // first search page, deduped against Google results. Failure is silent:
+    // Google results still show honestly on their own.
+    if (startIndex == 0 && query.trim().isNotEmpty) {
+      final classics = await gutendex.search(query.trim());
+      if (classics.isNotEmpty) {
+        return filtered.map(
+          (page) => page.copyWith(
+            books: dedupeBooks(<BookModel>[...page.books, ...classics]),
+          ),
+        );
+      }
+    }
+    return filtered;
   }
 
   @override
@@ -179,7 +197,9 @@ class HomeRepoImpl implements HomeRepo {
       final totalItems = data['totalItems'] as int? ?? books.length;
       final page = BookPage(
         books: preferCoverBooks(
-          preferArabic ? preferArabicBooks(books) : books,
+          OpenLibrary.enrichAll(
+            preferArabic ? preferArabicBooks(books) : books,
+          ),
         ),
         totalItems: totalItems,
         startIndex: startIndex,

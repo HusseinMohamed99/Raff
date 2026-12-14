@@ -172,10 +172,23 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
                 .toList(),
           ),
         ],
+        const SizedBox(height: 16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Chip(
+            avatar: const Icon(Icons.source_outlined, size: 16),
+            label: Text(
+              strings.isArabic
+                  ? 'المصدر: ${book.source.labelAr}'
+                  : 'Source: ${book.source.labelEn}',
+            ),
+          ),
+        ),
         const SizedBox(height: 24),
         Row(
           children: <Widget>[
-            if (previewLink != null && previewLink.isNotEmpty) ...<Widget>[
+            if ((previewLink != null && previewLink.isNotEmpty) ||
+                book.fullTextUrl != null) ...<Widget>[
               Expanded(
                 child: FilledButton.icon(
                   onPressed: () =>
@@ -191,7 +204,11 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
                   ),
                   icon: const Icon(Icons.menu_book_rounded),
                   label: Text(
-                    strings.readPreview,
+                    book.fullTextUrl != null
+                        ? (strings.isArabic
+                              ? 'اقرأ الكتاب كامل'
+                              : 'Read full book')
+                        : strings.readPreview,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
