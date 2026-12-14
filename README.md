@@ -1,6 +1,6 @@
 # Raff — رفّ | كتب مجانية
 
-Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.9.0+23`. Download the [signed Android APK v2.9.0](https://github.com/HusseinMohamed99/Raff/releases/download/v2.9.0/raff-v2.9.0.apk).
+Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.10.2+26`. Download the [signed Android APK v2.10.2](https://github.com/HusseinMohamed99/Raff/releases/download/v2.10.2/raff-v2.10.2.apk).
 
 
 ## Features (2.5.0)
