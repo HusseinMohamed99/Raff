@@ -16,6 +16,9 @@ void main() {
   testWidgets(
     'saving a highlight and note closes the dialog with no exception',
     (tester) async {
+      tester.view.physicalSize = const Size(900, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final preferences = await SharedPreferences.getInstance();
       if (!getIt.isRegistered<SharedPreferences>()) {
@@ -84,6 +87,10 @@ void main() {
       expect(saved.single.page, 12);
       expect(saved.single.quote, 'جملة تستاهل التمييز');
       expect(saved.single.note, 'ملاحظة على الصفحة');
+      // Drain the saved-snackbar timer before the test ends.
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     },
   );
 }
