@@ -30,11 +30,14 @@ void main() {
     'Both landing galleries include the settings screen and valid images',
     () {
       final html = File('docs/index.html').readAsStringSync();
-      final galleries = html.split('<div class="shots">').skip(1).toList();
+      final galleries = html
+          .split('<div class="carousel" data-carousel>')
+          .skip(1)
+          .toList();
       expect(galleries, hasLength(2));
       for (final (index, gallery) in galleries.indexed) {
         final images = RegExp(r'src="(screenshots/[^"]+)"')
-            .allMatches(gallery.split('</div>').first)
+            .allMatches(gallery.split('</div></div>').first)
             .map((match) => match.group(1)!);
         final suffix = index == 0 ? '' : '-en';
         expect(images, contains('screenshots/05-settings$suffix.png'));
@@ -59,7 +62,7 @@ void main() {
         '$tag/raff-$tag.apk',
         '$tag/raff-$tag.apk',
       ]);
-      final labels = RegExp(r'— (v[\d.]+) \(APK\)</a>').allMatches(page);
+      final labels = RegExp(r'— (v[\d.]+)</a>').allMatches(page);
       expect(labels.map((label) => label.group(1)), [tag, tag]);
     }
   });
