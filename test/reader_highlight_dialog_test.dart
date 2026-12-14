@@ -61,10 +61,9 @@ void main() {
       await tester.pump();
 
       final addButton = find.text('علّم واكتب ملاحظة');
-      await tester.scrollUntilVisible(addButton, 300);
       await tester.ensureVisible(addButton);
       await tester.pumpAndSettle();
-      await tester.tap(addButton, warnIfMissed: false);
+      await tester.tap(addButton);
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
 
