@@ -8,14 +8,17 @@ void main() {
         .readAsStringSync()
         .split('id="content-en"');
     expect(pages, hasLength(2));
+    for (final page in pages) {
+      expect(page, isNot(contains('SHA-256')));
+      expect(page, isNot(contains('<td>iOS</td>')));
+    }
 
     final download = RegExp(
       r'releases/download/v(\d+\.\d+\.\d+)/raff-v\1\.apk',
     );
     final size = RegExp(r'\(([\d,]+) (?:bytes|بايت)');
-    final checksum = RegExp(r'>([a-f0-9]{64})</code>');
 
-    for (final pattern in [download, size, checksum]) {
+    for (final pattern in [download, size]) {
       final values = <String>{};
       for (final page in pages) {
         final matches = pattern.allMatches(page);
