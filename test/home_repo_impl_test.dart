@@ -1,8 +1,17 @@
 import 'package:raff/core/errors/failures.dart';
 import 'package:raff/core/services/api_service.dart';
+import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
+import 'package:raff/features/Sources/data/book_sources.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _OfflineGutendex extends GutendexService {
+  _OfflineGutendex() : super(Dio());
+  @override
+  Future<List<BookModel>> search(String query, {int limit = 10}) async =>
+      const <BookModel>[];
+}
 
 class _FakeApiService implements ApiService {
   _FakeApiService({this.handler});
@@ -42,7 +51,7 @@ void main() {
             ],
           },
         );
-        final repo = HomeRepoImpl(apiService);
+        final repo = HomeRepoImpl(apiService, gutendex: _OfflineGutendex());
 
         final newest = await repo.getNewestBooks();
         final featured = await repo.getFeaturedBooks();
@@ -70,7 +79,7 @@ void main() {
 
     test('category endpoints query the tapped subject', () async {
       final apiService = _FakeApiService();
-      final repo = HomeRepoImpl(apiService);
+      final repo = HomeRepoImpl(apiService, gutendex: _OfflineGutendex());
 
       await repo.getFeaturedBooks(category: 'fiction');
       await repo.getNewestBooks(category: 'history');
@@ -92,7 +101,7 @@ void main() {
           ],
         },
       );
-      final repo = HomeRepoImpl(apiService);
+      final repo = HomeRepoImpl(apiService, gutendex: _OfflineGutendex());
 
       final result = await repo.getSimilarBooks(
         category: 'Biography & Autobiography',
@@ -112,7 +121,7 @@ void main() {
 
     test('search encodes the free-text query', () async {
       final apiService = _FakeApiService();
-      final repo = HomeRepoImpl(apiService);
+      final repo = HomeRepoImpl(apiService, gutendex: _OfflineGutendex());
 
       await repo.searchBooks('clean code & more');
 
@@ -127,7 +136,7 @@ void main() {
       final apiService = _FakeApiService(
         handler: (_) async => <String, dynamic>{'items': null},
       );
-      final repo = HomeRepoImpl(apiService);
+      final repo = HomeRepoImpl(apiService, gutendex: _OfflineGutendex());
 
       final result = await repo.getFeaturedBooks();
 
@@ -148,7 +157,7 @@ void main() {
           ],
         },
       );
-      final repo = HomeRepoImpl(apiService);
+      final repo = HomeRepoImpl(apiService, gutendex: _OfflineGutendex());
 
       final result = await repo.getNewestBooks();
 
