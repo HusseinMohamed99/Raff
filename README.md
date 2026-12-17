@@ -1,89 +1,115 @@
-# Raff — رفّ | كتب مجانية
+<div align="center">
 
-Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.10.2+26`. Download the [signed Android APK v2.10.2](https://github.com/HusseinMohamed99/Raff/releases/download/v2.10.2/raff-v2.10.2.apk).
+<img src="docs/apple-touch-icon.png" width="112" alt="Raff app icon — books standing on a wooden shelf" />
 
+# Raff — رفّ
 
-## Features (2.5.0)
+### كتب مجانية على رفّ الليل · Free books on a night shelf
 
-- Optional account + cloud sync (guest-first): Firebase Auth email/password in Settings; library/shelves/notes/ratings/progress/goal sync to Firestore `users/{uid}` with last-write-wins merge, offline persistence, owner-only `firestore.rules`, account deletion. Firebase console is configured (Email/Password auth, Firestore, owner-only rules) and Android uses the committed `google-services.json` with the google-services Gradle plugin, so sync is ready in Android builds; setup notes in `FIREBASE_SYNC.md`.
-- Offline downloads only when Google Books legitimately offers a free epub/pdf (`accessInfo` public-domain/free + direct https `downloadLink`); stored in app documents via `path_provider`, listed with storage used, opened via system viewer, deletable. ACS/DRM links are never treated as downloads.
-- ISBN scan (`mobile_scanner`, camera permission) with manual-entry fallback, ISBN-10/13 checksum validation, exact `isbn:` lookup opening book details.
-- Packages added in 2.5.0 (owner-approved by name): `firebase_auth`, `cloud_firestore`, `mobile_scanner`, `path_provider`.
+Arabic-first, dark-only Flutter reader for discovering free books, building a personal shelf, and reading public-domain classics in full — with no ads, no in-app purchases, and no invented ratings.
 
-## Features (2.4.0)
+[![Version](https://img.shields.io/badge/version-2.10.2-EF8262?style=flat-square&labelColor=100B20)](https://github.com/HusseinMohamed99/Raff/releases/tag/v2.10.2)
+[![Flutter](https://img.shields.io/badge/Flutter-3.47.7-EF8262?style=flat-square&labelColor=100B20)](https://flutter.dev)
+[![Platform](https://img.shields.io/badge/Android-7.0%2B-EF8262?style=flat-square&labelColor=100B20)](#download)
+[![Languages](https://img.shields.io/badge/languages-Arabic%20%7C%20English-EF8262?style=flat-square&labelColor=100B20)](#features)
 
-- Pagination with explicit load-more for search and categories (quota-friendly, no prefetch), advanced search (title/author/ISBN qualifiers, language, sort, year window), and an offline first-page cache labelled with its real last-updated date; explicit 429 quota state.
-- Continue reading + per-book progress, yearly reading goal, reading streak, custom named shelves, per-book notes and personal rating, clipboard JSON backup export/import.
-- Book of the day (deterministic pick from real featured books), shelf-based suggestions, author-tap book lists, branded share card shared as a PNG image via share_plus, plus copy/WhatsApp/email text sharing.
-- Embedded reader (webview_flutter) showing the Google Books preview inside the app when the publisher allows it, with adjustable font, progress, honest no-preview state, and open-in-browser fallback.
-- Settings (dark-only Night Shelf): reader font size, results language, clear cache, daily local reading reminder (flutter_local_notifications, inexact scheduling, owner-chosen time).
-- Arabic RTL default + English toggle throughout. No invented data or ratings; personal rating is the owner's own.
+**[Landing page](https://husseinmohamed99.github.io/Raff/) · [Download signed APK v2.10.2](https://github.com/HusseinMohamed99/Raff/releases/download/v2.10.2/raff-v2.10.2.apk) · [Privacy policy](https://husseinmohamed99.github.io/privacy/raff/)**
 
-## Current Features
+> Huawei AppGallery submission is currently in review, so there is no store link yet. The signed APK above is the current public download.
 
-"Night Shelf" (رفّ الليل): books standing on wooden shelves, dark navy
-`#100B20` + coral `#EF8262`, Arabic-first with a one-tap English toggle
-(RTL/LTR follows the locale). Bottom navigation: الرئيسية / بحث / رفّي
-(Home / Search / My Shelf). No fake ratings or prices — every label shown
-comes from the real API response or is omitted.
+</div>
 
-- **Splash**: Night Shelf identity (logo mark, Raff — رفّ, bilingual tagline), then home.
-- **Home**: Greeting header, search entry, and category chips (programming, fiction, science, history, biography, business, cooking, travel). A category is fetched only when its chip is tapped and is cached in memory for the session (shared daily API quota). Featured books stand on a wooden shelf (one leaning); newest arrivals list below. Pull-to-refresh refetches the current category only. Loading shimmer, honest error state with retry (including the HTTP 429 quota message), and empty states.
-- **Search**: Real debounced (600 ms, min 2 characters) Google Books search with recent searches persisted locally (max 8, clearable) and an honest empty state.
-- **Book Details**: Cached cover with shimmer + shelf-motif fallback, real metadata chips only when present (pages, publisher, published date, language, categories), expandable description, preview button only when `previewLink` exists (`url_launcher`), heart toggle, reading-status selector, and similar books queried by the book's real first category (excluding itself).
-- **رفّي (My Shelf)**: Favorites persisted locally with `shared_preferences` (minimal book JSON, renders offline), status per book (على رفّي / بقراه دلوقتي / خلّصته), real counters, status filter, and removal.
+---
 
-Not yet verified live: per-category result counts still need a run with the
-owner's API key. Alexandria/Amiri font files are deferred binary assets —
-the platform default family is used until they are added.
+## Screenshots
 
-## Tech Stack
+Real screenshots from the signed v2.10.2 build, Arabic interface:
 
-- **Framework**: Flutter & Dart (`>=3.13.5 <4.0.0`)
-- **State Management**: `flutter_bloc` (`Cubit`)
-- **Navigation**: `go_router`
-- **Networking & Error Handling**: `dio`, `dartz`, `equatable`
-- **Dependency Injection**: `get_it`
-- **Local Storage**: `shared_preferences`
-- **UI & Utilities**: `cached_network_image`, `flutter_svg`, `shimmer`, `url_launcher`, `webview_flutter`, `share_plus`, `flutter_local_notifications`, `flutter_localizations` (SDK)
-- **Infra (guarded, dart-define only)**: `firebase_core`, `firebase_remote_config`, `sentry_flutter`
+<p align="center">
+  <img src="docs/screenshots/01-home.png" width="19%" alt="Raff home — Arabic shelves on the Night Shelf" />
+  <img src="docs/screenshots/02-search.png" width="19%" alt="Raff search with filters" />
+  <img src="docs/screenshots/03-details.png" width="19%" alt="Raff book details with source badge" />
+  <img src="docs/screenshots/04-my-shelf.png" width="19%" alt="My Shelf — personal library" />
+  <img src="docs/screenshots/05-settings.png" width="19%" alt="Raff settings, dark-only Night Shelf" />
+</p>
 
-## Getting Started
+<p align="center"><sub>Home · Search · Book details · My Shelf · Settings — an English interface is one tap away in the app.</sub></p>
 
-### Prerequisites
+## What Raff is
 
-- Flutter SDK (`3.47.7` / Dart `3.13.5` or compatible)
-- An iOS simulator, Android emulator, or physical device
-- A Google Books API key
+Raff (رفّ, "shelf") presents books the way they deserve to be seen: standing on wooden shelves under a navy night sky (`#100B20`) with coral (`#EF8262`) accents — the **Night Shelf** identity, dark-only by design. It is Arabic-first with full RTL and a one-tap English toggle, built for readers who want free books without fake "FREE" labels, invented ratings, or clutter.
 
-### Run Locally
+Every fact on screen comes from a real source or is omitted. Each book carries a badge naming where it came from.
+
+## Features
+
+### Discover
+- Curated Arabic shelves first (Arabic literature, novels, history, biography, poetry, children's books, heritage, self-development), plus general categories
+- Debounced search with recent searches, pagination, and advanced filters (title/author/ISBN qualifiers, language, sort, year window) behind one compact filter sheet
+- Book of the day, shelf-based suggestions, similar books, and author book lists — all from real catalogue data
+- ISBN barcode scanning with manual-entry fallback and checksum validation
+
+### Read
+- **Full-text reading** for public-domain classics from Project Gutenberg: paginated Night Shelf reader with progress, adjustable font, and saved position
+- Embedded Google Books preview reader when the publisher allows it, with an honest no-preview state and open-in-browser fallback
+- Highlights and notes per book, exportable; reading progress and continue-reading
+- Listen-aloud for book descriptions with Arabic/English voice detection
+
+### Your shelf
+- Personal library with reading status (on my shelf / reading now / finished), custom named shelves, notes, and your own rating
+- Yearly reading goal, reading streak, monthly/yearly challenges, badges earned from real data, and a shareable year-in-books card
+- Real reader reviews: signed-in users review once per book, averages are computed from actual reviews only, with reporting
+- Goodreads CSV import, JSON backup export/import
+- Offline downloads only when a legitimately free file is offered (public-domain text or free EPUB/PDF) — never DRM/ACS links
+- Home-screen widget, daily reading reminder, and a daily public-domain quote notification
+
+### Account (optional, guest-first)
+- The app is fully usable as a guest. An optional email/password account syncs your shelf, notes, ratings, progress, and goal across devices, with account deletion built in.
+
+## Book sources
+
+| Source | Role |
+| --- | --- |
+| [Google Books](https://developers.google.com/books) | Wide catalogue, including modern Arabic titles |
+| [Project Gutenberg](https://www.gutenberg.org) (via Gutendex, with a bundled classics catalogue as fallback) | Public-domain classics with real full text and download |
+| [Open Library](https://openlibrary.org) | Cover and metadata enrichment for books missing artwork |
+
+Results are merged and de-duplicated (ISBN, then title + author), and the source is shown on every book.
+
+## Tech stack
+
+- **Flutter / Dart** — Cubit (`flutter_bloc`) state management, `go_router` navigation, `get_it` dependency injection
+- **Networking** — `dio` with typed error handling (`dartz`, `equatable`)
+- **Local data** — `shared_preferences`, `path_provider`; offline first-page cache labelled with its real update date
+- **Backend (optional, guarded)** — Firebase Auth, Cloud Firestore (owner-only security rules), Remote Config
+- **Quality** — `cached_network_image` + `shimmer`, responsive overflow tests at 320/360/390/402 widths, 177 automated tests, lean GitHub Actions CI (format, analyze, test, build)
+- **Extras** — `mobile_scanner`, `flutter_tts`, `home_widget`, `flutter_local_notifications`, `share_plus`, `file_picker`, `webview_flutter`
+
+Secrets are never committed: the Google Books API key and any service credentials are passed only via `--dart-define` or CI secrets.
+
+## Download
+
+| | |
+| --- | --- |
+| Latest release | **v2.10.2** (14 December 2026), signed Android APK, 88.3 MB |
+| Requirements | Android 7.0 or later |
+| Price | Free — no ads, no in-app purchases |
+| Store status | Huawei AppGallery: in review (no store link yet) |
+
+**[Download Raff v2.10.2](https://github.com/HusseinMohamed99/Raff/releases/download/v2.10.2/raff-v2.10.2.apk)** · **[Landing page](https://husseinmohamed99.github.io/Raff/)**
+
+## Run locally
+
+Prerequisites: Flutter 3.47.7 / Dart 3.13.5 (or compatible) and a Google Books API key.
 
 ```bash
 git clone https://github.com/HusseinMohamed99/Raff.git
 cd Raff
 flutter pub get
-flutter run --dart-define=GOOGLE_BOOKS_API_KEY=<your_api_key>
+flutter run --dart-define=GOOGLE_BOOKS_API_KEY=YOUR_KEY
 ```
 
-The API key is only ever passed via `--dart-define`; never commit it to the
-repository. Without a key the app still launches, but the home feed shows an
-error state instead of books.
-
-### App Icons
-
-Launcher icons for Android, iOS, macOS and web are generated from the
-bookshelf mark by a dependency-free Python script (standard library only):
-
-```bash
-python3 tool/generate_icons.py            # writes into the platform folders
-python3 tool/generate_icons.py --out-root /tmp/raff-icons   # preview elsewhere
-```
-
-Android also ships an adaptive icon (vector foreground on a navy
-background) under `android/app/src/main/res/`, so API 26+ devices do not
-depend on the generated PNGs.
-
-### Verification Commands
+Without a key the app still launches, but the home feed shows an honest error state instead of books. Never commit the key.
 
 ```bash
 dart format --output=none --set-exit-if-changed .
@@ -91,148 +117,12 @@ flutter analyze
 flutter test
 ```
 
-## Infrastructure (Firebase / Sentry / Fastlane / CI)
+## Privacy
 
-Everything in this section is **guarded**: with no configuration the app
-runs fully offline-first — Firebase/Remote Config and Sentry stay disabled
-and nothing blocks the user. Configuration is passed **only** via
-`--dart-define`; no secret, `google-services.json`, or
-`GoogleService-Info.plist` is ever committed.
+Raff collects only what its features need: an optional account email for sync, your shelf/notes/reviews content, and search terms sent to the book sources above. Camera access is used on-device only for ISBN scanning. Full details: **[Privacy policy](https://husseinmohamed99.github.io/privacy/raff/)**.
 
-### Dart-defines (names only)
+## About
 
-| Define | Purpose |
-| --- | --- |
-| `GOOGLE_BOOKS_API_KEY` | Google Books API key (feed/search) |
-| `SENTRY_DSN` | Enables Sentry crash reporting (no PII, low sample rate) |
-| `APP_ENV` | Sentry environment (default `production`) |
-| `FIREBASE_API_KEY` | Firebase options (with the three below) |
-| `FIREBASE_APP_ID` | Firebase app id — **pending**: register the Android/iOS apps for `com.hsmsoftware.raff` in the Firebase project first |
-| `FIREBASE_MESSAGING_SENDER_ID` | Firebase sender id |
-| `FIREBASE_PROJECT_ID` | Firebase project id (default `raff-cc603`; not a secret) |
-| `FIREBASE_STORAGE_BUCKET` | Optional; only needed for Firebase Storage |
+Built by [Hussein Mohamed](https://github.com/HusseinMohamed99), Flutter developer in Cairo. Raff is one of his published apps — see his [portfolio](https://HusseinMohamed99.github.io) for the rest.
 
-Remote Config parameters (all optional, safe in-app defaults):
-`latest_version`, `min_supported_version`, `force_update_enabled`,
-`maintenance_mode`, `maintenance_message_ar`, `maintenance_message_en`.
-Maintenance mode shows a bilingual blocking screen; a forced update
-blocks only when `force_update_enabled` is true **and** the running
-version is below `min_supported_version`.
-
-### Fastlane
-
-```bash
-cd android && bundle install && bundle exec fastlane build   # release APK
-cd android && bundle exec fastlane beta    # + Firebase App Distribution
-cd android && bundle exec fastlane release # APK + App Bundle, no upload
-cd ios && bundle install && bundle exec fastlane build       # unsigned iOS
-```
-
-Lanes read the defines above from the environment. `beta` skips cleanly
-unless `FIREBASE_APP_ID` + `FIREBASE_TOKEN` are set; iOS `beta`/`release`
-are placeholders until an Apple Developer account exists. The Android
-release build is **debug-signed** until the owner adds a real signing
-config — do not publish it to Google Play as-is.
-
-### CI / Release workflows
-
-Canonical copies live in `tool/ci-workflows/` (`ci.yml`, `release.yml`)
-so they are part of repo history; the live copies belong in
-`.github/workflows/`. The GitHub connector cannot write workflow files,
-so **the owner uploads/updates `.github/workflows/*.yml` via the GitHub
-web UI** (copy the contents from `tool/ci-workflows/`).
-
-- `ci.yml` — Linux, concurrency-cancelled, docs-only changes ignored:
-  format/analyze/test, then a debug APK build (icons generated, no
-  dart-defines) uploaded as an artifact.
-- `release.yml` — on `v*` tags or manual dispatch: release APK built
-  with dart-defines from repository secrets (same names as above;
-  absent secrets are omitted), uploaded as an artifact and published
-  to a GitHub Release via the `gh` CLI.
-
-### Pending owner setup
-
-1. Register the Android (and later iOS) app `com.hsmsoftware.raff` in
-   Firebase, then supply `FIREBASE_API_KEY` / `FIREBASE_APP_ID` /
-   `FIREBASE_MESSAGING_SENDER_ID` as defines/secrets.
-2. Create the Sentry project and supply `SENTRY_DSN`.
-3. Upload the workflow files to `.github/workflows/` via the web UI and
-   add the repository secrets.
-4. Add a real Android signing config before any store submission.
-
-## Release prep (Stage 5, local — not yet published)
-
-Version stays `2.2.0+4`. Nothing here is committed/pushed by the prep
-itself; the owner reviews, commits, and publishes.
-
-### Android toolchain
-
-Migrated from Groovy to the Kotlin-DSL plugins style of the current
-Flutter template (`settings.gradle.kts`, `build.gradle.kts`,
-`app/build.gradle.kts`):
-
-| Component | Before | After |
-| --- | --- | --- |
-| Android Gradle Plugin | 7.3.0 (buildscript classpath) | 8.11.1 (plugins DSL) |
-| Kotlin | 1.7.10 | 2.2.20 |
-| Gradle wrapper | 8.3 | 8.14 |
-| Java / Kotlin JVM target | 1.8 | 17 |
-| compileSdk / minSdk / targetSdk | `flutter.*Version` (old names) | `flutter.compileSdkVersion` / `flutter.minSdkVersion` / `flutter.targetSdkVersion` (Flutter defaults; minSdk 24 = Android 7.0 on the prep SDK) |
-| Jetifier | `android.enableJetifier=true` | removed (obsolete) |
-
-`applicationId`/`namespace` remain `com.hsmsoftware.raff`. The release
-build is still **debug-signed** (honest TODO in `app/build.gradle.kts`)
-until the owner adds a real signing config.
-
-Note: the prep machine's Flutter 3.50.2 template defaults to AGP 9.3.1 /
-Kotlin 2.4.20 / Gradle 9.5.0; the versions above were deliberately kept
-in the AGP 8.x / Gradle 8.x line for compatibility with the owner's
-Flutter 3.47.7. Revisit when the owner upgrades Flutter.
-
-### APK measure attempt (honest result)
-
-A release APK build was attempted on the prep machine (Temurin JDK
-17.0.21.1 + Android SDK platform 36 / build-tools 36.0.0 / NDK
-28.2.13676358 installed locally, icons generated, no dart-defines) but
-**did not complete in that environment**: the Gradle wrapper download
-fails through the machine's proxy (`SSLException: Unsupported or
-unrecognized SSL message`), and with Gradle 8.14 seeded manually the
-Gradle daemon socket is corrupted there (`Could not receive a message
-from the daemon … Unexpected type tag 109`, reproduced on an empty
-project). So: **no APK size is claimed**, the app was **not** run on an
-emulator or a real device in this stage, and the landing size row stays
-«قيد القياس» until a build succeeds. Generated binary icons were
-reverted after the attempt.
-
-Owner/Mac next steps: `python3 tool/generate_icons.py`, then
-`flutter build apk --release --dart-define=GOOGLE_BOOKS_API_KEY=…`,
-install/run on a real device (main screens, no crashes), measure the
-APK, fill the landing size/date, capture real screenshots (see
-`docs/README-slots.md`), add real signing before any store submission,
-and only then publish a GitHub Release and swap “Coming soon” for the
-official link.
-
-### Landing page (`docs/`)
-
-`docs/index.html` + circular `docs/favicon.svg` (Arabic-first with an
-English section, version 2.3.0, “Coming soon” download, «لا توجد
-تقييمات بعد», marked screenshot slots, honest «بكل وضوح» including the
-debug-signed disclosure). Publish via GitHub repo → Settings → Pages →
-deploy from branch `master`, folder `/docs`. Replace the screenshot
-slots and fill size/date first — see `docs/README-slots.md`.
-
-
-## Privacy & Data Safety
-
-- No account or sign-in. Shelf, shelves, notes, personal ratings, reading
-  progress, goal, streak and reader bookmarks are stored **on the device
-  only** (shared_preferences) and can be erased in Settings → Erase all
-  my data, or exported/imported as a JSON backup the owner copies.
-- Books, metadata and previews come from the Google Books API (internet
-  required for search/browse; saved shelf and cached pages work offline).
-- Sentry crash reporting and Firebase Remote Config run **only** when the
-  developer enables them via `--dart-define` keys in a release build;
-  without them the app runs fully without either.
-- Daily reading reminder is a local notification scheduled on-device.
-- No ads, no in-app purchases, no sale of data. Public privacy policy:
-  https://husseinmohamed99.github.io/privacy/raff/
+<sub>Application ID `com.hsmsoftware.raff` · Version `2.10.2+26` · Night Shelf identity: navy `#100B20`, coral `#EF8262`</sub>
