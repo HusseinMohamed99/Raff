@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/cover.svg" width="100%" alt="Raff — رفّ كتب مجانية على رفّ الليل" />
+</p>
+
 <div align="center">
 
 <img src="docs/apple-touch-icon.png" width="112" alt="Raff app icon — books standing on a wooden shelf" />
